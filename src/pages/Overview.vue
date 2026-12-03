@@ -3,11 +3,12 @@ import { computed } from 'vue'
 import { meta } from '../core/workspace'
 import { evaluate } from '../domain/analysis'
 import { scenarios } from '../domain/controls'
+import { buildLedger } from '../domain/ledger'
 import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel.vue'
 
 const app = useWorkspace()
-const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values))
+const current = computed(() => app.state.runs[0]?.result ?? evaluate(app.state.items, scenarios[0].values, buildLedger(app.state.handoffs, app.state.runs)))
 </script>
 
 <template>

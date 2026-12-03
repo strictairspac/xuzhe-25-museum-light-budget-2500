@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { meta } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
+import { buildLedger } from '../domain/ledger'
 import { useWorkspace, workspace } from '../store'
 import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
@@ -14,6 +15,7 @@ const values = ref({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
 const run = computed(() => app.state.runs[0])
+const occupied = computed(() => buildLedger(app.state.handoffs, app.state.runs).days)
 function choose(index: number) {
   scenarioIndex.value = index
   values.value = { ...scenarios[index].values }
@@ -41,6 +43,7 @@ function submit() {
         <fieldset class="checklist"><legend>输入记录</legend>
           <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}</label>
         </fieldset>
+        <p v-if="occupied" class="muted"><small>已签排班占用 {{ occupied }} 个展日，演算将避开这些日期并先预扣其曝量。</small></p>
         <div class="actions"><AppButton primary type="submit" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
           <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ meta.modules[3] }}</RouterLink>
         </div>
